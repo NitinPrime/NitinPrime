@@ -1,0 +1,32 @@
+name: Redraw the year
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/year.mjs, .github/workflows/year.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the panel
+        run: node scripts/year.mjs ${{ github.repository_owner }} dist/year.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push it to the panel branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          build_dir: dist
+          target_branch: panel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
